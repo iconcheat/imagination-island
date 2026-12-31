@@ -53,12 +53,12 @@ button svg{width:34px;height:34px;pointer-events:none}
 #dlg button{width:auto;padding:0 22px;font-size:18px;background:#e8f1f2}#dlg #yes{background:#ff7a66}
 @media(max-width:900px){#stick{bottom:200px}.play #stick{bottom:26px}}
 @media(max-width:680px){#tools button{width:58px}}
-@media(max-width:520px){#goal,#due{font-size:15px}.play #hint{top:auto;bottom:160px}.build #hint{left:12px;transform:none;top:78px;max-width:calc(100vw - 134px);font-size:14px}#tools button{width:42px;height:62px;font-size:11px}#sub button{width:50px;height:50px}#sub img{width:44px;height:44px}#sub{flex-wrap:wrap;width:calc(100vw - 16px)}#bar>div{gap:4px}.build #stick{bottom:212px}#cols button{width:32px;height:32px}#stick{width:104px;height:104px}.hud{gap:6px}.build #tl button{width:44px;height:48px}#mode{height:48px;font-size:16px}}
+@media(max-width:520px){#snd{width:48px;height:48px}#snd svg{width:28px;height:28px}#goal,#due{font-size:15px}.play #hint{top:auto;bottom:160px}.build #hint{left:12px;transform:none;top:78px;max-width:calc(100vw - 134px);font-size:14px}#tools button{width:42px;height:62px;font-size:11px}#sub button{width:50px;height:50px}#sub img{width:44px;height:44px}#sub{flex-wrap:wrap;width:calc(100vw - 16px)}#bar>div{gap:4px}.build #stick{bottom:212px}#cols button{width:32px;height:32px}#stick{width:104px;height:104px}.hud{gap:6px}.build #tl button{width:44px;height:48px}#mode{height:48px;font-size:16px}}
 @media(max-height:560px){#tools button{height:58px}#cols{grid-template-columns:repeat(5,1fr);top:84px}#hint{display:none}#stick{bottom:18px}}
 </style></head><body class="play">
 <div id="load"><div><p id="lt">กำลังโหลดเกม...</p><button id="lb" hidden>ลองใหม่</button></div></div>
 <div class="hud b" id="tl"></div>
-<div class="hud" id="tr"><button id="mode"></button></div>
+<div class="hud" id="tr"><button id="snd" class="p" aria-label="เสียง"></button><button id="mode"></button></div>
 <div class="hud p" id="money"><i></i><span id="coins">0</span></div>
 <div id="side" class="p"><button id="goal" hidden></button><div id="due" hidden></div></div>
 <div id="board" class="p" hidden><h2>วันจ่ายเงิน</h2><div id="rows"></div><button id="okb"></button></div>
@@ -70,6 +70,7 @@ button svg{width:34px;height:34px;pointer-events:none}
 <div class="hud b" id="cols"></div>
 <div id="dlg" hidden><div><p>เริ่มเกาะว่างใหม่ไหม<br>กดย้อนกลับเพื่อเอาของเดิมคืนได้<br>เงินกับฟาร์มยังอยู่เหมือนเดิม</p><div class="r"><button id="yes">เริ่มใหม่</button><button id="no">ไม่เปลี่ยน</button></div></div></div>
 <script>
+let view;
 const start=()=>{
 const T=THREE,$=i=>document.getElementById(i),R=20,SHORE=23,KEY='island-proto-1';
 const COL=['#ff5140','#ff9a3c','#ffd23f','#4cc36a','#3aa7e8','#9b6be0','#ff9ecb','#ffffff','#8a5a35','#33474e'];
@@ -91,7 +92,7 @@ for(const t in SHAPE){FT[t]=[];CT[t]=[];for(let r=0;r<4;r++){
 const K=(x,y,z)=>x+','+y+','+z;
 
 /* ---------- ฉาก ---------- */
-const ren=new T.WebGLRenderer({antialias:true});
+const ren=new T.WebGLRenderer({...view,antialias:true});
 ren.setPixelRatio(Math.min(devicePixelRatio||1,1.75));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
 document.body.prepend(ren.domElement);
 const scene=new T.Scene();scene.background=new T.Color('#9fe3f2');scene.fog=new T.Fog('#9fe3f2',60,150);
@@ -265,7 +266,34 @@ const done=()=>{settle();rebuild();dirty=true};
 setInterval(()=>{if(dirty||creatures.length||FM.plots.length){dirty=false;save()}},2500);addEventListener('pagehide',()=>save());
 
 /* ---------- เสียง ---------- */
-let ac;const beep=(f,t=.09,type='triangle',to=f)=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state=='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start();o.stop(n+t)}catch(e){}};
+/* ---------- เสียง: สังเคราะห์ในเครื่อง ไม่มีไฟล์เพลง ---------- */
+let ac,mix;let snd=0;try{snd=+localStorage.getItem('island-sound')||0}catch(e){} /* 0 เปิดหมด 1 ปิดเพลง 2 ปิดหมด */
+const mkMix=c=>{const all=c.createGain(),fx=c.createGain(),mu=c.createGain(),lp=c.createBiquadFilter(),k=c.createDynamicsCompressor();lp.type='lowpass';lp.frequency.value=3800;mu.gain.value=.8;mu.connect(lp).connect(all);fx.connect(all);all.connect(k).connect(c.destination);const nb=c.createBuffer(1,c.sampleRate*.1|0,c.sampleRate),d=nb.getChannelData(0);for(let q=0;q<d.length;q++)d[q]=Math.random()*2-1;return{c,all,fx,mu,nb}};
+const wake=()=>{try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();mix=mkMix(ac);setSnd(snd)}if(ac.state!='running'&&!document.hidden)ac.resume()}catch(e){}};
+const beep=(f,t=.09,type='triangle',to=f)=>{if(snd==2)return;try{wake();if(!ac||ac.state!='running')return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(mix.fx);o.start();o.stop(n+t)}catch(e){}};
+const jing=(a,gap=90,t=.14,type='sine')=>a.forEach((n,i)=>setTimeout(()=>beep(n,t,type),i*gap));
+/* เสียงพูดภาษาไทยจากเครื่อง สำหรับเด็กที่ยังอ่านไม่ออก: ลดเพลงลงระหว่างพูด */
+const SS=window.speechSynthesis;let spOk=false,talk=0;
+const thai=()=>{try{const v=SS.getVoices().filter(v=>/^th/i.test(v.lang));return v.find(v=>/kanya|premium|enhanced/i.test(v.name))||v[0]}catch(e){}};
+const duck=()=>{if(mix)mix.mu.gain.setTargetAtTime(snd?0:talk>0?.2:.8,ac.currentTime,.12)};
+const speak=(t,cut)=>{if(!SS||snd==2||document.hidden)return;try{const v=thai();if(!v&&SS.getVoices().length)return;if(cut)SS.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';if(v)u.voice=v;u.rate=.95;u.pitch=1.15;let on=0;const end=()=>{if(on){on=0;talk--;duck()}};u.onstart=()=>{on=1;talk++;duck()};u.onend=u.onerror=end;speak.last=u;(window.__sp=window.__sp||[]).push(t);SS.speak(u)}catch(e){}};
+/* iOS ให้พูดได้ต่อเมื่อเคยพูดตอนแตะจอ จึงพูดเงียบ ๆ หนึ่งครั้งตอนแตะครั้งแรก */
+const spWake=()=>{if(spOk||!SS)return;spOk=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='th-TH';SS.speak(u)}catch(e){}};for(const e of['touchend','click','keydown'])addEventListener(e,spWake,{capture:true,passive:true});
+/* เพลงฟาร์ม 32 ห้อง ราว 77 วินาที แล้ววน: ท่อนหลัก ท่อนสอง ท่อนเบา ท่อนหลัก */
+const E8=.3,CH={C:[48,64,67,72],G:[43,62,67,71],A:[45,64,69,72],F:[41,65,69,72]},
+ VA=[['C',76,0,79,76,0,72,74,0],['G',74,0,79,74,0,71,74,0],['A',72,0,76,72,0,69,72,0],['F',69,0,72,77,0,76,72,0],['C',76,0,79,76,0,84,79,0],['G',83,0,79,74,0,79,74,0],['F',77,0,76,72,0,69,72,0],['C',72,0,0,0,67,0,0,0]],
+ VB=[['A',81,0,0,79,76,0,72,0],['F',77,0,0,76,72,0,69,0],['C',79,0,0,76,72,0,76,0],['G',74,0,0,71,74,0,79,0],['A',81,0,84,81,0,76,0,0],['F',77,0,81,77,0,72,0,0],['G',79,0,77,74,0,71,74,0],['G',79,0,0,0,0,0,0,0]],
+ SONG=[...VA,...VB,...VA.map(b=>[b[0],0,0,0,0,0,0,0,0]),...VA];
+const note=(X,m,t,d,v,type)=>{const o=X.c.createOscillator(),g=X.c.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(X.mu);o.start(t);o.stop(t+d+.02)};
+const tick8=(X,n,t)=>{const bar=SONG[(n>>3)%SONG.length],e=n&7,c=CH[bar[0]],m=bar[e+1],calm=(n>>3)%32>>3==2;
+ if(m){note(X,m,t,.62,.17,'triangle');note(X,m+12,t,.22,.045,'sine')}
+ if(e==0)note(X,c[0],t,1.0,.2,'sine');if(e==4)note(X,c[0]+7,t,.8,.13,'sine');
+ const a=[0,1,2,3,0,3,2,1][e];if(a||calm)note(X,c[a||1]+(calm?12:0),t,.4,calm?.075:.05,'triangle');
+ if(!calm&&(e&1)){const b=X.c.createBufferSource(),g=X.c.createGain(),h=X.c.createBiquadFilter();h.type='highpass';h.frequency.value=5000;b.buffer=X.nb;g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);b.connect(h).connect(g).connect(X.mu);b.start(t);b.stop(t+.06)}};
+let mN=0,mT=0;setInterval(()=>{if(!ac||ac.state!='running'||snd||document.hidden)return;if(mT<ac.currentTime)mT=ac.currentTime+.08;while(mT<ac.currentTime+.9){tick8(mix,mN++,mT);mT+=E8}},250);
+const setSnd=v=>{snd=v;if(v==2&&SS)SS.cancel();try{localStorage.setItem('island-sound',v)}catch(e){}if(mix){const n=ac.currentTime;duck();mix.all.gain.setTargetAtTime(v==2?0:1,n,.03)}};
+for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});
 
 /* ---------- ตัวละคร ---------- */
 const me=new T.Group(),limb=(w,h,d,c,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);mk(w,h,d,c,0,-h/2,0,g);me.add(g);return g};
@@ -301,6 +329,7 @@ const TOOLS=[['add','ต่อ','แตะเพื่อวาง ลากเ�
 let mode='play',tool='add',shape='cube',color=4,part='legs',eyes=true,jumpOn=false,seen=0;
 const NAME={cube:'ลูกบาศก์',ramp:'ทางลาด',pillar:'เสา',roof:'หลังคาแหลม',glass:'กระจก',door:'ประตู'};
 const say=t=>{$('hint').textContent=t;$('hint').hidden=!t;seen=performance.now()};
+const SW='<path d="M4 9v6h4l5 4V5L8 9z"/>',SI3=['<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',SW+'<path d="M16 9c1.5 2 1.5 4 0 6M19 6c3 4 3 8 0 12"/>',SW+'<path d="m17 9 5 6M22 9l-5 6"/>'],SL=['เปิดเพลงและเสียง','ปิดเพลง เหลือเสียงประกอบ','ปิดเสียงทั้งหมด'],sndUi=()=>{$('snd').innerHTML=ic(SI3[snd]);$('snd').setAttribute('aria-label','เสียง: '+SL[snd])};
 const press=(el,f)=>el.addEventListener('click',e=>{e.preventDefault();el.blur();f(e)});
 const ui=()=>{document.body.className=mode;
  $('mode').innerHTML=mode=='play'?ic(I.hammer)+'สร้าง':ic(I.play)+'เล่น';
@@ -471,7 +500,7 @@ const tags=[];let tn=0;const tag=(s,x,y,z)=>{v3.set(x,y,z).project(cam);if(v3.z>
 const v3=new T.Vector3(),at2=(x,y,z)=>{v3.set(x,y,z).project(cam);const b=v3.z>1;return[cl(b?innerWidth/2:(v3.x+1)/2*innerWidth,30,innerWidth-30),cl(b?innerHeight*.8:(1-v3.y)/2*innerHeight,60,innerHeight-30)]};
 let shown=0,pend=0;const chip=(cls,t,a,b,ms,delay,end)=>{const e=document.createElement('div');e.className='chip '+cls;e.innerHTML=t;document.body.append(e);const tr=(p,k=1)=>`translate(${p[0]}px,${p[1]}px) translate(-50%,-50%) scale(${k})`,mid=[(a[0]+b[0])/2,(a[1]+b[1])/2-50];e.style.opacity=0;const fin=()=>{e.remove();end&&end()};setTimeout(()=>{e.style.opacity='';const q=e.animate(cls=='c'?[{transform:tr(a)},{transform:tr(mid,1.15)},{transform:tr(b,.8)}]:[{transform:tr(a),opacity:1},{transform:tr(a),opacity:1,offset:.5},{transform:tr(b),opacity:0}],{duration:ms,easing:cls=='c'?'ease-in-out':'linear',fill:'forwards'});q.onfinish=fin},delay)};
 const ICO=[36,40],vis=()=>mode=='play'&&!document.hidden;
-const earn=(n,x,y,z)=>{FM.money+=n;dirty=true;if(!vis()){return}const a=at2(x,y,z),k=Math.min(6,n);pend++;for(let i=0;i<k;i++)chip('c','<i></i>',[a[0]+(i%3-1)*14,a[1]-(i>>1)*8],ICO,650,i*70,()=>{if(i==k-1){pend--;shown+=n;const r=$('money').getBoundingClientRect();chip('up','+'+n,[r.right+26,40],[r.right+26,18],1000,0);beep(880,.09,'sine',1320)}})};
+const earn=(n,x,y,z)=>{FM.money+=n;dirty=true;if(!vis()){return}const a=at2(x,y,z),k=Math.min(6,n);pend++;for(let i=0;i<k;i++)chip('c','<i></i>',[a[0]+(i%3-1)*14,a[1]-(i>>1)*8],ICO,650,i*70,()=>{if(i==k-1){pend--;shown+=n;const r=$('money').getBoundingClientRect();chip('up','+'+n,[r.right+26,40],[r.right+26,18],1000,0);jing([988,1319],70,.16)}})};
 const spendTo=(n,x,y,z)=>{FM.money-=n;shown-=n;dirty=true;if(!vis())return;const b=at2(x,y,z),k=Math.min(5,n);for(let i=0;i<k;i++)chip('c','<i></i>',ICO,b,650,i*70);setTimeout(()=>{chip('dn','−'+n,[b[0],b[1]-20],[b[0],b[1]-52],1300,0);beep(520,.12,'sine',330)},600)};
 /* ของลอย 3 มิติ */
 const flyP=[];const flyO=(geo,a,b,d=.38)=>{let f=flyP.find(q=>q.t>=q.d);if(!f){if(flyP.length>50)return;f={m:bm(geo)};flyP.push(f)}Object.assign(f,{a,b,t:0,d});f.m.geometry=geo;f.m.visible=true};
@@ -482,19 +511,23 @@ const Q=[],freeC=[];let spT=0,cN=0;
 const stepQ=dt=>{spT-=dt;const wait=Q.filter(u=>!u.out);if(FM.plots.length&&wait.length<4&&spT<=0&&Q.length<9){spT=1.4;let o=freeC.pop();if(!o){const[c,h]=CCOL[cN++%CCOL.length];o=npc(c,h,0)}o.g.visible=true;Q.push({o,x:TX+(FM.step||Q.length?30:16)+Math.random()*4,z:25.2,h:-Math.PI/2,w:Math.random()*6,n:0,hop:0,t:0})}
  let i=0;for(const u of[...Q]){let go=true;const walk=(x,z)=>{const L=Math.hypot(x-u.x,z-u.z),s=3.4*dt;if(L>.03)u.h=turn(u.h,Math.atan2(x-u.x,z-u.z),dt*10);if(L<=s){u.x=x;u.z=z;return true}u.x+=(x-u.x)/L*s;u.z+=(z-u.z)/L*s;return false};
   if(u.out){if(u.out==1){if(walk(TX-1.7,24.7))u.out=2}else if(walk(TX-34,25.9)){u.o.g.visible=false;freeC.push(u.o);Q.splice(Q.indexOf(u),1);continue}}
-  else{const k=i++;if(walk(k?TX+.5+k*1.2:TX,k?24.6:22.7)){go=false;u.h=turn(u.h,k?-Math.PI/2:Math.PI,dt*8);u.t+=dt;if(!k&&u.t>.45&&FM.rice>0){const n=Math.min(FM.rice,FM.rice>48?8:FM.rice>16?4:2);FM.rice-=n;u.n=n;u.out=1;FM.inc+=n;dirty=true;flyO(G_R,[TX,1,TZ],[u.x,1,u.z]);if(FM.cash.on)earn(n,TX,1.4,TZ);else FM.coins+=n}}}
+  else{const k=i++;if(walk(k?TX+.5+k*1.2:TX,k?24.6:22.7)){go=false;u.h=turn(u.h,k?-Math.PI/2:Math.PI,dt*8);u.t+=dt;if(!k&&u.t>.45&&FM.rice>0){const n=Math.min(FM.rice,FM.rice>48?8:FM.rice>16?4:2);FM.rice-=n;u.n=n;u.out=1;FM.inc+=n;if(!FM.cash.on&&vis())beep(740,.08,'sine',880);dirty=true;flyO(G_R,[TX,1,TZ],[u.x,1,u.z]);if(FM.cash.on)earn(n,TX,1.4,TZ);else FM.coins+=n}}}
   pose(u,dt,go)}};
 /* พนักงานเก็บข้าว: คนที่สองทำเฉพาะตอนข้าวเหลือเยอะ */
 const WC=[['#4cc36a','#ff9a3c'],['#3aa7e8','#ff9a3c']];
 const unit=(h,c,x,z)=>{let u=units.get(h);if(!u){u={o:npc(c[0],c[1],1),x,z,h:Math.PI,w:0,n:0,hop:.5,t:0,idle:0};units.set(h,u)}return u};
+/* คนเก็บทุกคนใช้ทุกแปลงร่วมกัน: เลือกรวงสุกใกล้ตัวที่ยังไม่มีใครจอง คนลำดับหลังออกมาช่วยเมื่อข้าวค้างเยอะ */
+let leakT=0;const crew=()=>FM.plots.flatMap(p=>p.h).filter(h=>h.hired),wNo=h=>crew().indexOf(h)+1;
 const stepW=(p,i,dt)=>{const h=p.h[i];if(!h.hired)return;const hx=p.x+4.5,hz=p.z+1+i*2,u=unit(h,WC[i],hx,hz),act=h.on;let go=true;if(h.on)h.w+=dt;u.t-=dt;
- const deliver=()=>{if(goTo(u,TX-1+i*.7,TZ-1.05,dt)){go=false;for(let k=0;k<Math.min(5,u.n);k++)flyO(G_R,[u.x,.9+k*.1,u.z],[TX-.6+k*.2,.95,TZ],.3+k*.06);FM.rice+=u.n;h.got+=u.n;u.n=0;u.del=0;u.t=.4;dirty=true}};
+ const deliver=()=>{u.tg='';if(goTo(u,TX-1+i*.7,TZ-1.05,dt)){go=false;for(let k=0;k<Math.min(5,u.n);k++)flyO(G_R,[u.x,.9+k*.1,u.z],[TX-.6+k*.2,.95,TZ],.3+k*.06);FM.rice+=u.n;h.got+=u.n;u.n=0;u.del=0;u.t=.4;dirty=true}};
  if(u.t>0)go=false;
  else if(u.del||u.n>=12||!act&&u.n){u.del=1;deliver()}
  else if(!act){if(goTo(u,hx,hz,dt)){go=false;u.h=turn(u.h,Math.atan2(P.x-u.x,P.z-u.z),dt*4)}}
- else{let b=-1,bd=1e9,c=0;for(let k=0;k<16;k++)if(p.g[k]>=1){c++;const d=Math.hypot(p.x+(k&3)+.5-u.x,p.z+(k>>2)+.5-u.z);if(d<bd){bd=d;b=k}}
-  if(b>=0&&(!i||!p.h[0].on||c>=14||u.n)){u.idle=0;const x=p.x+(b&3)+.5,z=p.z+(b>>2)+.5;if(goTo(u,x,z,dt)){p.g[b]=0;u.n++;u.t=.1}}
-  else{u.idle+=dt;if(u.n&&u.idle>2)u.del=1;else if(u.n)go=false;else if(goTo(u,hx,hz,dt))go=false}}
+ else{let b=null,bd=1e9,c=0;const took=new Set();for(const q of crew()){const v=q!=h&&units.get(q);if(v&&v.tg)took.add(v.tg)}
+  FM.plots.forEach((q,m)=>{for(let k=0;k<16;k++)if(q.g[k]>=1){c++;const tg='t'+m+'_'+k;if(took.has(tg))continue;const x=q.x+(k&3)+.5,z=q.z+(k>>2)+.5,d=Math.hypot(x-u.x,z-u.z);if(d<bd){bd=d;b={q,k,x,z,tg}}}});
+  const rank=crew().filter(q=>q.on).indexOf(h);u.tg='';
+  if(b&&(c>=14*rank||u.n)){u.idle=0;u.tg=b.tg;if(goTo(u,b.x,b.z,dt)){b.q.g[b.k]=0;u.tg='';u.n++;u.t=.1;dirty=true}}
+  else{u.idle+=dt;if(rank>0&&u.idle>8&&!u.n&&mode=='play'&&!pd&&performance.now()>leakT&&Math.hypot(u.x-P.x,u.z-P.z)<9){leakT=performance.now()+18e4;speak('คนนี้ไม่มีงานทำ เงินรั่วนะ')}if(u.n&&u.idle>2)u.del=1;else if(u.n)go=false;else if(goTo(u,hx,hz,dt))go=false}}
  pose(u,dt,go)};
 /* ไม่ได้ค่าจ้าง: ตัวแดง กระโดดเหยง แล้วเดินหนี ต้องจ้างใหม่ */
 const angry=[],quit=h=>{const u=units.get(h);if(u){units.delete(h);scene.remove(u.o.g);FM.rice+=u.n;angry.push({o:npc('#d92c22','#a81a12',1,1),x:u.x,z:u.z,h:u.h,w:0,n:0,hop:0,t:0,leg:0});angry[angry.length-1].o.g.traverse(m=>{if(m.isMesh)m.material=matA})}Object.assign(h,newH());dirty=true;[330,300,330,260].forEach((n,i)=>setTimeout(()=>beep(n,.12,'square',n*.7),i*170))};
@@ -512,20 +545,20 @@ const stepPad=(dt,m)=>{pa=null;const free=mode=='play'&&!ride&&!sit&&P.y<.5;let 
  const key=on.x+','+on.z;if(padK!=key){padK=key;padT=0;padA=0}if(m>.1){padT=0;return}padT+=dt;if(padT<.45)return;
  const need=on.c-on.get();if(FM.money<1){if(padA>=0){padA=-1;say('ยังขาดอีก '+need+' เหรียญ กลับมาเติมทีหลังได้')}return}
  padA=Math.max(0,padA)+dt*on.c/2.2;const q=Math.min(Math.floor(padA),need,FM.money);if(q<1)return;padA-=q;FM.money-=q;shown-=q;on.add(q);dirty=true;flyO(G_C,[P.x,1,P.z],[on.x,.1,on.z],.35);if(Math.random()<.4)beep(700+Math.random()*200,.04);
- if(on.get()>=on.c){padK=null;if(on.bag){FM.bag++;FM.bagIn=0;say('กระเป๋าใหม่ แบกได้ '+BAG[FM.bag]+' กอง')}else{on.h.hired=on.h.on=1;on.h.w=0;say(on.nm+'มาแล้ว ค่าจ้าง '+on.w+' เหรียญทุก 3 นาที');if(on.h!=FM.cash)FM.step=2}[523,659,784].forEach((n,i)=>setTimeout(()=>beep(n,.14,'sine'),i*90))}};
+ if(on.get()>=on.c){padK=null;if(on.bag){FM.bag++;FM.bagIn=0;say('กระเป๋าใหม่ แบกได้ '+BAG[FM.bag]+' กอง')}else{on.h.hired=on.h.on=1;on.h.w=0;say(on.nm+'มาแล้ว ค่าจ้าง '+on.w+' เหรียญทุก 3 นาที');speak('ยินดีต้อนรับ พนักงานใหม่');if(on.h!=FM.cash)FM.step=2}[523,659,784].forEach((n,i)=>setTimeout(()=>beep(n,.14,'sine'),i*90))}};
 /* วันจ่ายเงิน */
-let pd=null,bdT=0;const staff=()=>[...FM.plots.flatMap((p,n)=>p.h.map((h,i)=>({h,w:HC.pick[1],n:'แปลง '+(n+1)+' คนที่ '+(i+1),pk:1}))),{h:FM.cash,w:HC.cash[1],n:'คนเก็บเงิน'}].filter(s=>s.h.hired);
+let pd=null,bdT=0;const staff=()=>[...FM.plots.flatMap((p,n)=>p.h.map((h,i)=>({h,w:HC.pick[1],n:'คนเก็บที่ '+wNo(h),pk:1}))),{h:FM.cash,w:HC.cash[1],n:'คนเก็บเงิน'}].filter(s=>s.h.hired);
 const board=r=>{$('rows').innerHTML=r.map(([a,b,c])=>`<div><span>${a}</span><b class="${c}">${b}</b></div>`).join('');$('board').hidden=false;bdT=14};
 const headOf=h=>{const u=units.get(h);return u?[u.x,1.7,u.z]:[TX+2.6,1.7,TZ]};
 const stepPay=dt=>{const S=staff();if(bdT>0&&(bdT-=dt)<=0)$('board').hidden=true;
  if(!pd){if(!S.some(s=>s.h.on||s.h.w>0)){FM.t=FM.inc=0;return}FM.t+=dt;
-  if(FM.t>=PAYT&&mode=='play'){const L=S.filter(s=>s.h.w>=60);L.forEach(s=>{s.got=s.h.got;s.p3=headOf(s.h)});FM.t=0;if(!L.length){FM.inc=0;S.forEach(s=>s.h.w=0);return}pd={L,i:0,t:1.2,sum:0,un:0};say('วันจ่ายเงิน');beep(660,.2,'sine',990)}return}
+  if(FM.t>=PAYT&&mode=='play'){const L=S.filter(s=>s.h.w>=60);L.forEach(s=>{s.got=s.h.got;s.p3=headOf(s.h)});FM.t=0;if(!L.length){FM.inc=0;S.forEach(s=>s.h.w=0);return}pd={L,i:0,t:1.2,sum:0,un:0};say('วันจ่ายเงิน');speak('วันจ่ายเงินแล้ว!',1);jing([523,523,659,784,1047],110,.18,'triangle')}return}
  pd.t-=dt;if(pd.t>0)return;
- if(pd.i<pd.L.length){const s=pd.L[pd.i++];pd.t=1.1;if(FM.money>=s.w){spendTo(s.w,...headOf(s.h));s.ok=1;pd.sum+=s.w;const u=units.get(s.h);if(u)setTimeout(()=>u.hop=.5,650)}else{pd.un++;pd.t=1.6;quit(s.h);say('เงินไม่พอจ่าย '+s.n+' ลาออกแล้ว')}return}
+ if(pd.i<pd.L.length){const s=pd.L[pd.i++];pd.t=1.1;if(FM.money>=s.w){spendTo(s.w,...headOf(s.h));s.ok=1;pd.sum+=s.w;const u=units.get(s.h);if(u)setTimeout(()=>u.hop=.5,650)}else{pd.un++;pd.t=1.6;quit(s.h);jing([196,175,196,165],150,.16,'square');say('เงินไม่พอจ่าย '+s.n+' ลาออกแล้ว');if(pd.un==1)speak('เงินไม่พอจ่ายค่าจ้าง พนักงานโกรธแล้ว')}return}
  if(pd.un&&!pd.wt){pd.wt=1;pd.t=4.5;return}
  const pk=pd.L.filter(s=>s.pk&&s.ok).map(s=>{const v=s.got-s.w;return[s.n+' เก็บได้ '+s.got+' ค่าจ้าง '+s.w,(v<0?'ขาดทุน ':'กำไร ')+Math.abs(v),v<0?'m':'p']}),net=FM.inc-pd.sum;
  board([...pk,['ขายได้รอบนี้','+'+FM.inc,'p'],['ค่าจ้าง '+pd.L.filter(s=>s.ok).length+' คน','−'+pd.sum,'m'],['เหลือรอบนี้',(net<0?'−':'+')+Math.abs(net),net<0?'m':'p'],...pd.L.filter(s=>!s.ok).map(s=>[s.n+' ไม่ได้ค่าจ้าง','ลาออก','m'])]);
- S.forEach(s=>{s.h.w=0;s.h.got=0});FM.inc=0;pd=null;dirty=true};
+ if(!pd.un)speak('จ่ายค่าจ้างเรียบร้อย');S.forEach(s=>{s.h.w=0;s.h.got=0});FM.inc=0;pd=null;dirty=true};
 /* ลูกศรชี้และเป้าหมายแรก ๆ */
 const arrow=new T.Group();{const m=new T.Mesh(new T.ConeGeometry(.42,.8,4),new T.MeshLambertMaterial({color:'#ffd23f',emissive:'#8a6a00'}));m.rotation.x=Math.PI;arrow.add(m);scene.add(arrow)}
 const goal=()=>{const p=FM.plots[0];if(!p)return['วางแปลงข้าวฟรี',null];if(!FM.step)return FM.coins?['เก็บเหรียญที่โต๊ะขาย',[TX,TZ,3.3]]:FM.carry?['แบกข้าวไปที่โต๊ะขาย',[TX,TZ,3.3]]:FM.rice?['รอลูกค้ามาซื้อ',[TX,TZ,3.3]]:['เดินลุยแปลง เก็บข้าว',[p.x+2,p.z+2,2.2]];
@@ -541,9 +574,9 @@ const stepFarm=(dt,m)=>{tn=0;for(const p of FM.plots){const o=pv.get(p);o.g.visi
  stepPad(dt,m);stepPay(dt);
  const q=mode=='play'?goal():null,A=q&&q[1];arrow.visible=!!A;if(A){tut+=dt;arrow.position.set(A[0],A[2]+Math.sin(tut*4)*.18,A[1]);arrow.rotation.y=tut*1.5}const gt=q?q[0]:'';if($('goal').dataset.g!=gt){$('goal').dataset.g=gt;$('goal').textContent=gt;$('goal').hidden=!gt}
  if(mode=='play'){const D=Math.hypot(P.x-TX,P.z-TZ);tag(FM.rice||FM.coins?'ข้าว '+FM.rice+(FM.coins?' เหรียญ '+FM.coins:''):'โต๊ะขาย',TX,2.95,TZ);
-  FM.plots.forEach(p=>p.h.forEach((h,i)=>{const u=units.get(h);if(!u||!h.hired||Math.hypot(u.x-P.x,u.z-P.z)>11)return;tag(!h.on?'พักอยู่':u.idle>(i?1.5:5)&&!u.n?'คนที่ '+(i+1)+' ว่างงาน':'คนที่ '+(i+1),u.x,1.95+Math.max(0,u.n-8)*.07,u.z)}));if(ch.hired&&D<11)tag(ch.on?'คนเก็บเงิน':'พักอยู่',TX+2.6,1.95,TZ+.45);if(FM.carry&&FM.carry>=BAG[FM.bag])tag('เต็มแล้ว '+FM.carry,P.x,P.ys+1.9+Math.max(0,FM.carry-16)*.08,P.z)}
+  FM.plots.forEach(p=>p.h.forEach((h,i)=>{const u=units.get(h);if(!u||!h.hired||Math.hypot(u.x-P.x,u.z-P.z)>11)return;tag(!h.on?'พักอยู่':u.idle>(wNo(h)>1?1.5:5)&&!u.n?'คนที่ '+wNo(h)+' ว่างงาน':'คนที่ '+wNo(h),u.x,1.95+Math.max(0,u.n-8)*.07,u.z)}));if(ch.hired&&D<11)tag(ch.on?'คนเก็บเงิน':'พักอยู่',TX+2.6,1.95,TZ+.45);if(FM.carry&&FM.carry>=BAG[FM.bag])tag('เต็มแล้ว '+FM.carry,P.x,P.ys+1.9+Math.max(0,FM.carry-16)*.08,P.z)}
  for(let i=tn;i<tags.length;i++)tags[i].style.display='none';
- if(!pend||mode!='play')shown=FM.money;const s=String(Math.max(0,Math.round(shown)));if($('coins').textContent!=s)$('coins').textContent=s;const L=PAYT-FM.t,sh=staff().reduce((a,q)=>a+(q.h.w+(q.h.on?L:0)>=60?q.w:0),0)-FM.money,w=!pd&&FM.t>0&&L<30?'จ่ายค่าจ้างอีก '+Math.max(1,Math.ceil(L))+' วินาที'+(sh>0?' เงินขาด '+sh:''):'';$('due').style.color=sh>0?'#c8321f':'';if($('due').textContent!=w){$('due').textContent=w;$('due').hidden=!w}};
+ if(!pend||mode!='play')shown=FM.money;const s=String(Math.max(0,Math.round(shown)));if($('coins').textContent!=s)$('coins').textContent=s;const L=PAYT-FM.t,sh=staff().reduce((a,q)=>a+(q.h.w+(q.h.on?L:0)>=60?q.w:0),0)-FM.money,w=!pd&&FM.t>0&&L<30?'จ่ายค่าจ้างอีก '+Math.max(1,Math.ceil(L))+' วินาที'+(sh>0?' เงินขาด '+sh:''):'';$('due').style.color=sh>0?'#c8321f':'';if($('due').textContent!=w){if(w&&!$('due').textContent&&mode=='play'&&sh>0)speak('เงินใกล้ไม่พอแล้วนะ');$('due').textContent=w;$('due').hidden=!w}};
 const farmLoad=d=>{const n=v=>Number.isFinite(v)&&v>=0?v:0,H=h=>{const o=newH();for(const k in o)o[k]=n(h&&h[k]);return o},f=newFarm();if(d&&typeof d=='object'){for(const k of['money','rice','coins','carry','t','inc','bagIn','step'])f[k]=n(d[k]);f.bag=Math.min(2,n(d.bag)|0);f.cash=H(d.cash);f.plots=(Array.isArray(d.plots)?d.plots:[]).slice(0,3).map(p=>({x:p.x|0,z:p.z|0,g:[...Array(16)].map((_,i)=>Math.min(1,n(p.g&&p.g[i]))),h:[H(p.h&&p.h[0]),H(p.h&&p.h[1])]}))}FM=f;shown=f.money;
  for(const[p]of pv)scene.remove(pv.get(p).g);pv.clear();for(const[,u]of units)scene.remove(u.o.g);units.clear();for(const u of angry)scene.remove(u.o.g);angry.length=0;pd=null;syncP()};
 const farmSave=()=>({...FM,t:Math.round(FM.t),plots:FM.plots.map(p=>({...p,g:p.g.map(v=>+v.toFixed(2)),h:p.h.map(h=>({...h,w:Math.round(h.w)}))})),rice:FM.rice+[...units.values()].reduce((a,u)=>a+u.n,0)});
@@ -608,14 +641,14 @@ const tick=dt=>{const i=input(),yaw=mode=='play'?V.yaw:V.byaw,s=Math.sin(yaw),c=
 const loop=t=>{requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;tick(dt);ren.render(scene,cam)};
 const boot=d=>{let s=d&&d.b?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(s&&Array.isArray(s.b)){try{farmLoad(s.fm);load(s);if(s.v!=2){undoS.push(JSON.stringify(s));unsample();done();fixP()}}catch(e){M.clear();creatures=[];Fs=[];trees();rebuild();syncP()}}else{trees();rebuild();syncP()}
- fit();ui();say('ลากวงกลมเพื่อเดิน');$('load').remove();requestAnimationFrame(loop)};
+ fit();ui();say('ลากวงกลมเพื่อเดิน');sndUi();press($('snd'),()=>{setSnd((snd+1)%3);sndUi();say(SL[snd]);beep(660,.09,'sine')});$('load').remove();requestAnimationFrame(loop)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...state(),fm:farmSave()}));
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
-window.island={get FM(){return FM},units,Q,farmSave,route,get F(){return Fs},get sit(){return sit},P,V,M,tick,get creatures(){return creatures},setMode,scr,state,ren,scene,cam};
+window.island={mkMix,tick8,E8,SONG,get ac(){return ac},get mix(){return mix},get snd(){return snd},get mN(){return mN},get FM(){return FM},units,Q,farmSave,route,get F(){return Fs},get sit(){return sit},P,V,M,tick,get creatures(){return creatures},setMode,scr,state,ren,scene,cam};
 };
 /* โหลดตัววาดภาพ 3 มิติ: ถ้าที่แรกช้าเกิน 5 วินาที ลองที่ถัดไปพร้อมกัน ใครมาก่อนใช้อันนั้น */
 {const lt=document.getElementById('lt'),lb=document.getElementById('lb'),U=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','https://unpkg.com/three@0.128.0/build/three.min.js'];let n=0,bad=0,went=false,tm;
- const fail=t=>{lt.textContent=t;lb.hidden=false},gl=()=>{try{const c=document.createElement('canvas').getContext('webgl');if(!c)return false;c.getExtension('WEBGL_lose_context')?.loseContext();return true}catch(e){return false}};lb.onclick=()=>location.reload();
+ const fail=t=>{lt.textContent=t;lb.hidden=false},gl=()=>{try{const v=document.createElement('canvas'),o={alpha:false,depth:true,stencil:true,antialias:true},c=v.getContext('webgl2',o)||v.getContext('webgl',o);if(!c||c.isContextLost()||!c.getShaderPrecisionFormat(c.VERTEX_SHADER,c.HIGH_FLOAT))return false;view={canvas:v,context:c};return true}catch(e){return false}};lb.onclick=()=>location.reload();
  const go=()=>{if(went||!window.THREE)return;went=true;clearTimeout(tm);lt.textContent='กำลังสร้างเกาะ...';lb.hidden=true;let k=0;const run=()=>{if(!gl()){if(window.WebGLRenderingContext&&k++<4)return void setTimeout(run,700);return fail(window.WebGLRenderingContext?'เครื่องนี้เปิดภาพ 3 มิติไม่ได้ในตอนนี้\nลองปิดแท็บอื่นให้หมด รีสตาร์ตเครื่อง แล้วเปิดใหม่':'เบราว์เซอร์นี้ปิดภาพ 3 มิติอยู่ เกมจึงเปิดไม่ได้\n\nถ้าเป็น iPhone หรือ iPad มักเกิดจากโหมดล็อกดาวน์ (Lockdown Mode)\nดูได้ที่ การตั้งค่า > ความเป็นส่วนตัวและความปลอดภัย\n\nให้ผู้ใหญ่ช่วยดูก่อนเปลี่ยนการตั้งค่า')}try{start()}catch(e){console.error(e);if(document.getElementById('load'))fail('เปิดเกมไม่สำเร็จ ('+(e&&e.message||e)+')')}};setTimeout(run,30)};
  const next=()=>{clearTimeout(tm);if(went)return;if(n>=U.length){tm=setTimeout(()=>{if(!went)fail('เน็ตช้าหรือโหลดไม่ได้ ลองเช็กอินเทอร์เน็ตแล้วกดลองใหม่')},8000);return}if(n)lt.textContent='เน็ตช้านิดหน่อย กำลังลองอีกทาง...';const q=document.createElement('script');q.src=U[n++];q.onload=go;q.onerror=()=>{if(++bad>=U.length)fail('โหลดเกมไม่สำเร็จ ลองเช็กอินเทอร์เน็ตแล้วกดลองใหม่');else next()};document.head.append(q);tm=setTimeout(next,5000)};next()}
 </script></body></html>
