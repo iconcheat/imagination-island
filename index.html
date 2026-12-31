@@ -8,7 +8,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#9fe3f2;color:#0d3038;color-scheme:light;font:16px/1.35 Mitr,Thonburi,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#load p{margin:0 0 16px}#lb{width:auto;padding:0 28px;margin:auto;background:#ffd23f;font-size:20px}#lb[hidden]{display:none}
+#load p{margin:0 0 16px;padding:0 24px;white-space:pre-line;line-height:1.5}#lb{width:auto;padding:0 28px;margin:auto;background:#ffd23f;font-size:20px}#lb[hidden]{display:none}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:24px;text-align:center;padding:24px;background:#2cc4be;z-index:9}
 button{font:inherit;color:inherit;border:0;background:#fff;border-radius:16px;width:60px;height:60px;padding:0;display:grid;place-items:center;box-shadow:0 4px 0 #0d303838;cursor:pointer;touch-action:none}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #0d303838}
@@ -615,7 +615,7 @@ window.island={get FM(){return FM},units,Q,farmSave,route,get F(){return Fs},get
 };
 /* โหลดตัววาดภาพ 3 มิติ: ถ้าที่แรกช้าเกิน 5 วินาที ลองที่ถัดไปพร้อมกัน ใครมาก่อนใช้อันนั้น */
 {const lt=document.getElementById('lt'),lb=document.getElementById('lb'),U=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','https://unpkg.com/three@0.128.0/build/three.min.js'];let n=0,bad=0,went=false,tm;
- const fail=t=>{lt.textContent=t;lb.hidden=false};lb.onclick=()=>location.reload();
- const go=()=>{if(went||!window.THREE)return;went=true;clearTimeout(tm);lt.textContent='กำลังสร้างเกาะ...';lb.hidden=true;setTimeout(()=>{try{start()}catch(e){console.error(e);if(document.getElementById('load'))fail('เปิดเกมไม่สำเร็จ ('+(e&&e.message||e)+')')}},30)};
+ const fail=t=>{lt.textContent=t;lb.hidden=false},gl=()=>{try{const c=document.createElement('canvas').getContext('webgl');if(!c)return false;c.getExtension('WEBGL_lose_context')?.loseContext();return true}catch(e){return false}};lb.onclick=()=>location.reload();
+ const go=()=>{if(went||!window.THREE)return;went=true;clearTimeout(tm);lt.textContent='กำลังสร้างเกาะ...';lb.hidden=true;let k=0;const run=()=>{if(!gl()){if(window.WebGLRenderingContext&&k++<4)return void setTimeout(run,700);return fail(window.WebGLRenderingContext?'เครื่องนี้เปิดภาพ 3 มิติไม่ได้ในตอนนี้\nลองปิดแท็บอื่นให้หมด รีสตาร์ตเครื่อง แล้วเปิดใหม่':'เบราว์เซอร์นี้ปิดภาพ 3 มิติอยู่ เกมจึงเปิดไม่ได้\n\nถ้าเป็น iPhone หรือ iPad มักเกิดจากโหมดล็อกดาวน์ (Lockdown Mode)\nดูได้ที่ การตั้งค่า > ความเป็นส่วนตัวและความปลอดภัย\n\nให้ผู้ใหญ่ช่วยดูก่อนเปลี่ยนการตั้งค่า')}try{start()}catch(e){console.error(e);if(document.getElementById('load'))fail('เปิดเกมไม่สำเร็จ ('+(e&&e.message||e)+')')}};setTimeout(run,30)};
  const next=()=>{clearTimeout(tm);if(went)return;if(n>=U.length){tm=setTimeout(()=>{if(!went)fail('เน็ตช้าหรือโหลดไม่ได้ ลองเช็กอินเทอร์เน็ตแล้วกดลองใหม่')},8000);return}if(n)lt.textContent='เน็ตช้านิดหน่อย กำลังลองอีกทาง...';const q=document.createElement('script');q.src=U[n++];q.onload=go;q.onerror=()=>{if(++bad>=U.length)fail('โหลดเกมไม่สำเร็จ ลองเช็กอินเทอร์เน็ตแล้วกดลองใหม่');else next()};document.head.append(q);tm=setTimeout(next,5000)};next()}
 </script></body></html>
