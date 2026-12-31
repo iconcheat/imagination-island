@@ -343,10 +343,11 @@ const P={x:2,y:0,z:9,vy:0,air:false,h:0,t:0,ys:0};let ride=null;
 const hits=(x0,y0,z0,x1,y1,z1)=>{const o=[],e=1e-4;for(let i=Math.floor(x0);i<=Math.floor(x1);i++)for(let j=Math.floor(y0);j<=Math.floor(y1);j++)for(let k=Math.floor(z0);k<=Math.floor(z1);k++){const b=M.get(K(i,j,k));if(!b)continue;for(const q of CT[b.t][b.r])if(x1>i+q[0]+e&&x0<i+q[3]-e&&y1>j+q[1]+e&&y0<j+q[4]-e&&z1>k+q[2]+e&&z0<k+q[5]-e)o.push([j+q[1],j+q[4]])}return o};
 const W=.28,HT=1.6,ph=(x,y,z)=>hits(x-W,y,z-W,x+W,y+HT,z+W).concat(fhits(x-W,y,z-W,x+W,y+HT,z+W)),tops=h=>Math.max(...h.map(q=>q[1]));
 const stepP=(dt,dir)=>{let h=ph(P.x,P.y,P.z);if(h.length){P.y=tops(h);P.vy=0}
- const go=(nx,nz)=>{const q=ph(nx,P.y,nz);if(!q.length){P.x=nx;P.z=nz;return}const t=tops(q);if(!P.air&&t-P.y<=.55&&!ph(nx,t,nz).length){P.y=t;P.x=nx;P.z=nz}};
- const s=4.6*dir.m*dt;if(dir.m>.05){go(P.x+dir.x*s,P.z);go(P.x,P.z+dir.z*s);P.h=turn(P.h,Math.atan2(dir.x,dir.z),dt*12)}
+ /* บล็อกสูงหนึ่งก้อนเดินขึ้นได้เองเมื่อเดินเข้าหาตรงๆ ของแต่งกับร้านยังกันอยู่ */
+ const go=(nx,nz,d)=>{const q=ph(nx,P.y,nz);if(!q.length){P.x=nx;P.z=nz;return}const t=tops(q),u=t-P.y;if(P.air||u>1.01||ph(nx,t,nz).length)return;if(u>.55&&(Math.abs(d)<.5||ph(P.x,t,P.z).length||fhits(nx-W,P.y,nz-W,nx+W,P.y+HT,nz+W).some(h=>h[1]-P.y>.55)))return;P.y=t;P.x=nx;P.z=nz};
+ const s=4.6*dir.m*dt;if(dir.m>.05){go(P.x+dir.x*s,P.z,dir.x);go(P.x,P.z+dir.z*s,dir.z);P.h=turn(P.h,Math.atan2(dir.x,dir.z),dt*12)}
  P.x=cl(P.x,-SHORE,SHORE);P.z=cl(P.z,-SHORE,22.2);
- if(jumpOn&&!P.air){P.vy=8.2;P.air=true;beep(300,.16,'sine',620)}
+ if(jumpOn&&!P.air){P.vy=10.4;P.air=true;beep(300,.16,'sine',620)}
  P.vy=Math.max(-18,P.vy-22*dt);let ny=P.y+P.vy*dt;h=ph(P.x,ny,P.z);
  if(h.length){if(P.vy<=0){ny=tops(h);P.air=false}else ny=P.y;P.vy=0}else P.air=true;
  if(ny<=0){ny=0;P.vy=0;P.air=false}P.y=ny};
@@ -922,7 +923,7 @@ const tick=dt=>{const i=dk||wd?{x:0,y:0}:input(),yaw=mode=='play'?V.yaw:V.byaw,s
  const idle={x:0,z:0,m:0};for(const C of creatures)if(mode=='play'||C==ride)stepC(C,dt,C==ride?(mode=='play'?dir:idle):null);
  if(mode=='play'){if(ride){P.x=ride.d.p[0];P.z=ride.d.p[1];P.y=ride.g.position.y+ride.seat-.35;P.h=ride.d.h;P.vy=0;P.air=false}else if(sit){if(m<.12&&!jumpOn)sit.arm=true;else if(sit.arm&&(m>.35||jumpOn))stand()}else stepP(dt,dir)}
  else{V.f.x+=dir.x*m*dt*10;V.f.z+=dir.z*m*dt*10;V.f.x=cl(V.f.x,-R,R);V.f.z=cl(V.f.z,-R,R);if(spin&&performance.now()-spinT>280){spinTo=null;V.byaw+=spin*dt*1.8}if(spinTo!==null){V.byaw+=(spinTo-V.byaw)*Math.min(1,dt*11);if(Math.abs(spinTo-V.byaw)<.003){V.byaw=spinTo;spinTo=null}}V.f.y+=(V.fy-V.f.y)*Math.min(1,dt*5)}
- P.ys+=(P.y-P.ys)*Math.min(1,dt*(P.air||ride?40:16));me.position.set(P.x,P.ys,P.z);me.rotation.set(sit&&sit.lie?-Math.PI/2:0,P.h,0,'YXZ');
+ P.ys+=(P.y-P.ys)*Math.min(1,dt*(P.air||ride?40:13));me.position.set(P.x,P.ys,P.z);me.rotation.set(sit&&sit.lie?-Math.PI/2:0,P.h,0,'YXZ');
  const w=mode=='play'&&!ride&&!sit?m:0;P.t+=dt*w*11;const a=P.air?.9:Math.sin(P.t)*.8*w;if(sit&&sit.lie)lL.rotation.x=lR.rotation.x=aL.rotation.x=aR.rotation.x=0;else if(ride||sit){lL.rotation.x=lR.rotation.x=-1.4;aL.rotation.x=aR.rotation.x=-.8}else{lL.rotation.x=a;lR.rotation.x=-a;aL.rotation.x=-a;aR.rotation.x=a}
  for(const{g,q}of tails){g.rotation.z=q*(.12+(P.air?.7:Math.abs(Math.sin(P.t))*.22*w));g.rotation.x=sit&&sit.lie?0:.18*w}
  for(const d of doors){const o=Math.abs(P.y-d.y)<1.5&&Math.hypot(P.x-d.x,P.z-d.z)<2?1:0,u=d.g.userData;if(o&&!u.was)beep(240,.15,'sine',340);u.was=o;u.open+=(o-u.open)*Math.min(1,dt*9);d.g.rotation.y=u.base+u.open*1.75}
