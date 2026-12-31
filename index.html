@@ -32,6 +32,7 @@ button svg{width:34px;height:34px;pointer-events:none}
 #sub button{width:60px;height:60px}#sub button.w{width:76px;font-size:14px;align-content:center}
 #sub button:not(.w) svg path,#sub button:not(.w) svg rect{stroke:#0d3038;stroke-opacity:.45;stroke-width:1.2;stroke-linejoin:round}
 #sub button.w svg{width:28px;height:28px}
+#sub button.f{height:80px;align-content:center;font-size:15px;line-height:1.2}#sub button.f.poor img{opacity:.45}#sub button.f.poor span{color:#c8321f}.have b{font-weight:inherit}
 #cols{right:16px;top:92px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 4px 0 #0d303838}
 #cols button{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 2px #0d303830}
 .play .b,.build .p{display:none!important}
@@ -51,14 +52,19 @@ button svg{width:34px;height:34px;pointer-events:none}
 #dlg>div{background:#fff;border-radius:22px;padding:24px;max-width:380px;text-align:center;font-size:20px}
 #dlg p{margin:0 0 18px}#dlg .r{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #dlg button{width:auto;padding:0 22px;font-size:18px;background:#e8f1f2}#dlg #yes{background:#ff7a66}
+#slots{position:fixed;inset:0;z-index:5;background:#0d303899;display:grid;place-items:center;padding:14px;overflow:auto}#slots[hidden],#slots [hidden]{display:none!important}
+#slots>div{background:#fff;border-radius:24px;padding:18px;width:min(640px,100%);text-align:center;font-size:18px}#slots h2{margin:0 0 14px;font-size:24px;font-weight:500}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#cards button{width:auto;height:auto;min-width:0;padding:8px 8px 12px;display:block;align-self:start;background:#e8f6f8;border:4px solid transparent;font-size:17px}#cards button.on{border-color:#ff7a66}
+#cards .pc{width:100%;display:grid;place-items:center;aspect-ratio:8/5;border-radius:10px;overflow:hidden;background:#bfe9f2;font-size:44px;line-height:1;color:#2a8a9b}#cards img{width:100%;height:100%;object-fit:cover;display:block}#cards .an{display:block;font-size:46px;line-height:1.25}#cards .co{display:flex;gap:6px;align-items:center;justify-content:center;min-height:26px}#cards .co i{width:18px;height:18px;border-radius:50%;background:#ffc21a;border:3px solid #d99a00}
+#slots .r{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}#slots .r button{width:auto;padding:0 18px;height:52px;font-size:17px;background:#e8f1f2}#slots #scl{background:#8fd16f}#slots #cy{background:#ff7a66}#slots p{margin:14px 0 0;font-size:15px;color:#48636b}
 @media(max-width:900px){#stick{bottom:200px}.play #stick{bottom:26px}}
 @media(max-width:680px){#tools button{width:58px}}
-@media(max-width:520px){#snd{width:48px;height:48px}#snd svg{width:28px;height:28px}#goal,#due{font-size:15px}.play #hint{top:auto;bottom:160px}.build #hint{left:12px;transform:none;top:78px;max-width:calc(100vw - 134px);font-size:14px}#tools button{width:42px;height:62px;font-size:11px}#sub button{width:50px;height:50px}#sub img{width:44px;height:44px}#sub{flex-wrap:wrap;width:calc(100vw - 16px)}#bar>div{gap:4px}.build #stick{bottom:212px}#cols button{width:32px;height:32px}#stick{width:104px;height:104px}.hud{gap:6px}.build #tl button{width:44px;height:48px}#mode{height:48px;font-size:16px}}
+@media(max-width:520px){#slots>div{padding:14px 10px}#cards{gap:7px}#cards button{padding:5px 5px 10px;font-size:15px}#cards .an{font-size:38px}#isl,#snd{width:48px;height:48px}#isl svg,#snd svg{width:28px;height:28px}#goal,#due{font-size:15px}.play #hint{top:auto;bottom:160px}.build #hint{left:12px;transform:none;top:78px;max-width:calc(100vw - 134px);font-size:14px}#tools button{width:42px;height:62px;font-size:11px}#sub button{width:50px;height:50px}#sub img{width:44px;height:44px}#sub button.f{height:68px;font-size:14px}#sub{flex-wrap:wrap;width:calc(100vw - 16px)}#bar>div{gap:4px}.build #stick{bottom:244px}#cols button{width:32px;height:32px}#stick{width:104px;height:104px}.hud{gap:6px}.build #tl button{width:44px;height:48px}#mode{height:48px;font-size:16px}}
 @media(max-height:560px){#tools button{height:58px}#cols{grid-template-columns:repeat(5,1fr);top:84px}#hint{display:none}#stick{bottom:18px}}
 </style></head><body class="play">
 <div id="load"><div><p id="lt">กำลังโหลดเกม...</p><button id="lb" hidden>ลองใหม่</button></div></div>
 <div class="hud b" id="tl"></div>
-<div class="hud" id="tr"><button id="snd" class="p" aria-label="เสียง"></button><button id="mode"></button></div>
+<div class="hud" id="tr"><button id="isl" class="p" aria-label="เลือกเกาะ"></button><button id="snd" class="p" aria-label="เสียง"></button><button id="mode"></button></div>
 <div class="hud p" id="money"><i></i><span id="coins">0</span></div>
 <div id="side" class="p"><button id="goal" hidden></button><div id="due" hidden></div></div>
 <div id="board" class="p" hidden><h2>วันจ่ายเงิน</h2><div id="rows"></div><button id="okb"></button></div>
@@ -68,7 +74,8 @@ button svg{width:34px;height:34px;pointer-events:none}
 <button id="act" class="p" hidden></button>
 <div id="bar" class="b"><div id="sub"></div><div id="tools"></div></div>
 <div class="hud b" id="cols"></div>
-<div id="dlg" hidden><div><p>เริ่มเกาะว่างใหม่ไหม<br>กดย้อนกลับเพื่อเอาของเดิมคืนได้<br>เงินกับฟาร์มยังอยู่เหมือนเดิม</p><div class="r"><button id="yes">เริ่มใหม่</button><button id="no">ไม่เปลี่ยน</button></div></div></div>
+<div id="slots" hidden><div role="dialog" aria-modal="true" aria-labelledby="sh"><h2 id="sh"></h2><div id="cards"></div><div class="r" id="cr" hidden><button id="cy">วางทับ</button><button id="cn">ไม่วาง</button></div><div id="pa"><p>สำหรับผู้ปกครอง: เก็บเกาะที่กำลังเล่นเป็นไฟล์ไว้ เผื่อเครื่องหายหรืออยากเล่นต่อเครื่องอื่น</p><div class="r"><button id="bk">เก็บสำรองเกาะนี้</button><button id="op">เปิดเกาะจากไฟล์</button></div></div><div class="r"><button id="scl">ปิด</button></div><input id="fi" type="file" accept=".json,.txt,application/json,text/plain" hidden></div></div>
+<div id="dlg" hidden><div><p>เริ่มเกาะว่างใหม่ไหม<br>กดย้อนกลับเพื่อเอาของเดิมคืนได้<br>เงินกับฟาร์มยังอยู่ แต่ของแต่งที่ซื้อไว้จะหายไป</p><div class="r"><button id="yes">เริ่มใหม่</button><button id="no">ไม่เปลี่ยน</button></div></div></div>
 <script>
 let view;
 const start=()=>{
@@ -197,6 +204,8 @@ const matF=new T.MeshLambertMaterial({vertexColors:true,map:edge}),matOn=new T.M
 const glowT=tex(64,(g,n)=>{const q=g.createRadialGradient(n/2,n/2,2,n/2,n/2,n/2);q.addColorStop(0,'rgba(255,226,130,.8)');q.addColorStop(.5,'rgba(255,226,130,.28)');q.addColorStop(1,'rgba(255,226,130,0)');g.fillStyle=q;g.fillRect(0,0,n,n)});
 const glowS=new T.SpriteMaterial({map:glowT,depthWrite:false}),glowF=new T.MeshBasicMaterial({map:glowT,transparent:true,depthWrite:false});
 let Fs=[],fk='chair',sit=null;
+/* ของแต่งเป็นของฟุ่มเฟือย ทุกชิ้นต้องซื้อ ย้าย หมุน เปลี่ยนสีฟรี ลบแล้วไม่ได้เงินคืน */
+const FC={plant:150,lamp:200,chair:250,rug:300,table:400,shelf:500,sofa:800,bed:1000};
 const fgeo=(k,c,glow)=>{const q=FU[k],o={p:[],n:[],c:[],u:[]},t=new T.Color();for(const b of q.b){if((b[6]=='*g')!=!!glow)continue;
   if(b[6]=='*w')t.set(c==7?COL[4]:'#ffffff');else if(b[6][0]=='*'){t.set(COL[c]);if(b[6]=='*+')t.lerp(new T.Color('#fff'),.28);if(b[6]=='*g')t.lerp(new T.Color('#fff'),.25)}else t.set(b[6]);
   for(const f of boxQ(b[0]-b[3]/2,b[1],b[2]-b[5]/2,b[0]+b[3]/2,b[1]+b[4],b[2]+b[5]/2)){const v=f.map(p=>[p[0]*q.k[0],p[1]*q.k[1],p[2]*q.k[2]+(q.dz||0)]),a=new T.Vector3(...v[0]),n=new T.Vector3(...v[1]).sub(a).cross(new T.Vector3(...v[2]).sub(a)).normalize();
@@ -243,7 +252,7 @@ const settle=()=>{for(const f of[...Fs].sort((a,b)=>a.y-b.y)){if(f.y<.01)continu
 const fcommit=G=>{const f=G.mv;if(f&&!G.drag){const cs=fcells(f),p=G.h.p,c=cs.reduce((a,b)=>Math.hypot(a[0]+.5-p.x,a[1]+.5-p.z)<=Math.hypot(b[0]+.5-p.x,b[1]+.5-p.z)?a:b);
   for(let i=1;i<4;i++){const s=spot(f.k,c[0],c[1],f.y,-1,[f,...riders(f)],[(f.r+i)%4]);if(s){mark();fmove(f,s);done();beep(440,.07);return}}say('ตรงนี้แคบไป หมุนไม่ได้ ลองลากออกมาก่อน');beep(160,.12,'square',120);return}
  const s=fplan(f?f.k:fk,G.h,f);if(!s)return;if(!s.ok){say('ตรงนี้วางไม่พอ ลองที่ว่างกว่านี้');beep(160,.12,'square',120);return}
- if(f){mark();fmove(f,s);done()}else{if(Fs.length>=150){say('ของแต่งเต็มเกาะแล้ว ลบบางชิ้นก่อนนะ');return}mark();Fs.push({k:fk,x:s.x,y:s.y,z:s.z,r:s.r,c:color,on:1});done();say('แตะที่ของเพื่อหมุน ลากเพื่อย้าย')}beep(480+Math.random()*80,.08,'triangle',720)};
+ if(f){mark();fmove(f,s);done()}else{if(Fs.length>=150){say('ของแต่งเต็มเกาะแล้ว ลบบางชิ้นก่อนนะ');return}const c=FC[fk];if(FM.money<c){say(FU[fk].n+'ราคา '+c+' เหรียญ ยังขาดอีก '+(c-FM.money)+' เหรียญ');beep(160,.12,'square',120);return}mark(c);FM.money-=c;Fs.push({k:fk,x:s.x,y:s.y,z:s.z,r:s.r,c:color,on:1});done();ui();say('ซื้อ'+FU[fk].n+'แล้ว แตะเพื่อหมุน ลากเพื่อย้าย')}beep(480+Math.random()*80,.08,'triangle',720)};
 /* นั่ง นอน เปิดไฟ */
 const flab=f=>f.k=='lamp'?(f.on?'ปิดไฟ':'เปิดไฟ'):FU[f.k].lie?'นอน':FU[f.k].seat?'นั่ง':'';
 const fdist=f=>{const[w,d]=fsz(f.k,f.r);return Math.hypot(Math.max(f.x-P.x,0,P.x-f.x-w),Math.max(f.z-P.z,0,P.z-f.z-d))};
@@ -260,10 +269,15 @@ const thumb=k=>{const id=k+color;if(thC[id])return thC[id];const g=fobj(k,color,
 /* ---------- บันทึกและย้อนกลับ ---------- */
 const state=()=>({v:2,b:list(),c:creatures.map(C=>({...C.d})),n:nid,f:Fs.map(f=>[f.k,f.x,f.y,f.z,f.r,f.c,f.on]),p:FM.plots.map(p=>[p.x,p.z]),m:FM.mills.map(p=>[p.x,p.z])});
 const load=s=>{const live=new Map(creatures.map(C=>[C.d.id,C.d]));const rid=ride&&ride.d.id;creatures.forEach(dropC);M.clear();s.b.forEach(b=>put(...b));Fs=(s.f||[]).filter(f=>FU[f[0]]).map(([k,x,y,z,r,c,on])=>({k,x,y,z,r,c,on}));nid=s.n;creatures=s.c.map(d=>makeC({...d,p:live.get(d.id)?.p||d.p,h:live.get(d.id)?.h??d.h}));ride=creatures.find(C=>C.d.id==rid)||null;(s.p||[]).forEach((q,i)=>{const p=FM.plots[i];if(p)[p.x,p.z]=q});(s.m||[]).forEach((q,i)=>{const p=FM.mills[i];if(p&&q.length)[p.x,p.z]=q});rebuild();fixP()};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...state(),fm:farmSave()}))}catch(e){}};
-const mark=()=>{undoS.push(JSON.stringify(state()));if(undoS.length>60)undoS.shift()};
+/* ช่องเซฟ 3 ช่อง เกาะเดิมก่อนมีช่องย้ายมาช่องแรก ตัวเดิมยังเก็บไว้ */
+const sk=i=>'island-slot-'+i,LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+let cur=LS.get('island-cur'),has=false,bad=false;if(cur===null){const o=LS.get(KEY);if(o&&!LS.get(sk(0)))LS.set(sk(0),o);LS.set('island-cur','0')}cur=Math.min(2,Math.max(0,+cur|0));
+const pack=()=>({...state(),fm:farmSave(),at:Date.now()});
+const save=()=>{if(dirty)has=true;if(!has)return true;const ok=LS.set(sk(cur),JSON.stringify(pack()));if(!ok&&!bad)say('เซฟลงเครื่องนี้ไม่ได้ ให้ผู้ปกครองกดเก็บสำรองไว้ก่อน');bad=!ok;return ok};
+/* pay คือเงินที่จ่ายในขั้นนี้ กดย้อนกลับแล้วได้คืน */
+const mark=pay=>{undoS.push(JSON.stringify({...state(),pay:pay||0}));if(undoS.length>60)undoS.shift()};
 const done=()=>{settle();rebuild();dirty=true};
-setInterval(()=>{if(dirty||creatures.length||FM.plots.length){dirty=false;save()}},2500);addEventListener('pagehide',()=>save());
+setInterval(()=>{if(!pause&&(dirty||creatures.length||FM.plots.length)){save();dirty=false}},2500);addEventListener('pagehide',()=>save());
 
 /* ---------- เสียง ---------- */
 /* ---------- เสียง: สังเคราะห์ในเครื่อง ไม่มีไฟล์เพลง ---------- */
@@ -334,14 +348,14 @@ const press=(el,f)=>el.addEventListener('click',e=>{e.preventDefault();el.blur()
 const ui=()=>{document.body.className=mode;
  $('mode').innerHTML=mode=='play'?ic(I.hammer)+'สร้าง':ic(I.play)+'เล่น';
  $('tools').innerHTML=TOOLS.map(t=>`<button data-t="${t[0]}" class="${t[0]==tool?'on':''}">${ic(I[t[0]])}${t[1]}</button>`).join('');
- $('sub').innerHTML=tool=='farm'?farmSub():tool=='add'||tool=='fill'?Object.keys(SI).filter(s=>tool=='add'||s!='door').map(s=>`<button data-s="${s}" aria-label="${NAME[s]}" class="${s==shape?'on':''}">${SI[s](COL[color])}</button>`).join(''):tool=='furn'?Object.keys(FU).map(k=>`<button data-f="${k}" aria-label="${FU[k].n}" class="${k==fk?'on':''}"><img src="${thumb(k)}" alt=""></button>`).join(''):tool=='life'?[['legs','ขา'],['wings','ปีก'],['wheels','ล้อ']].map(q=>`<button data-p="${q[0]}" class="w ${q[0]==part?'on':''}">${ic(I[q[0]])}${q[1]}</button>`).join('')+`<button data-eye="1" class="w" style="margin-left:14px" aria-pressed="${eyes}">${ic(eyes?I.life:'<path d="M4 9c4 5 12 5 16 0M7 13l-2 3M12 14v3M17 13l2 3"/>')}${eyes?'แปะตา':'ไม่แปะ'}</button>`:'';
+ $('sub').innerHTML=tool=='farm'?farmSub():tool=='add'||tool=='fill'?Object.keys(SI).filter(s=>tool=='add'||s!='door').map(s=>`<button data-s="${s}" aria-label="${NAME[s]}" class="${s==shape?'on':''}">${SI[s](COL[color])}</button>`).join(''):tool=='furn'?Object.keys(FU).map(k=>`<button data-f="${k}" aria-label="${FU[k].n} ${FC[k]} เหรียญ" data-cost="${FC[k]}" class="f ${k==fk?'on':''} ${FM.money<FC[k]?'poor':''}"><img src="${thumb(k)}" alt=""><span>${FC[k]}</span></button>`).join('')+have():tool=='life'?[['legs','ขา'],['wings','ปีก'],['wheels','ล้อ']].map(q=>`<button data-p="${q[0]}" class="w ${q[0]==part?'on':''}">${ic(I[q[0]])}${q[1]}</button>`).join('')+`<button data-eye="1" class="w" style="margin-left:14px" aria-pressed="${eyes}">${ic(eyes?I.life:'<path d="M4 9c4 5 12 5 16 0M7 13l-2 3M12 14v3M17 13l2 3"/>')}${eyes?'แปะตา':'ไม่แปะ'}</button>`:'';
  $('cols').style.display=tool=='del'||tool=='life'||tool=='farm'?'none':'';
  $('cols').innerHTML=COL.map((c,i)=>`<button data-c="${i}" aria-label="สี ${i+1}" style="background:${c}" class="${i==color?'on':''}"></button>`).join('')};
 press($('tools'),e=>{const t=e.target.closest('[data-t]');if(t){tool=t.dataset.t;if(tool=='fill'&&shape=='door')shape='cube';ui();say(TOOLS.find(q=>q[0]==tool)[2]);beep(520,.05)}});
-press($('sub'),e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.mill||t.dataset.plot){const ml=!!t.dataset.mill,c=ml?mlc(FM.mills.length):plc(FM.plots.length),w=ml?'โรงโม่':'แปลงข้าว';fmk=ml?'mill':'plot';ui();say(FM.money<c?w+'หลังนี้ราคา '.replace('หลัง',ml?'หลัง':'แปลง')+c+' เหรียญ เก็บเงินอีกนิดนะ':'แตะพื้นว่างเพื่อวาง'+w);beep(520,.05);return}if(t.dataset.s){shape=t.dataset.s;if(shape=='door')say('แตะกำแพงเพื่อเจาะประตู')}else if(t.dataset.f){fk=t.dataset.f;say(FU[fk].n+(FU[fk].small?' วางบนพื้นหรือบนโต๊ะก็ได้':' แตะพื้นเพื่อวาง'))}else if(t.dataset.eye){eyes=!eyes;say(eyes?'เกมจะแปะตาให้':'ไม่แปะตา ใช้ตาที่ต่อเองได้เลย')}else part=t.dataset.p;ui();beep(520,.05)});
+press($('sub'),e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.mill||t.dataset.plot){const ml=!!t.dataset.mill,c=ml?mlc(FM.mills.length):plc(FM.plots.length),w=ml?'โรงโม่':'แปลงข้าว';fmk=ml?'mill':'plot';ui();say(FM.money<c?w+'หลังนี้ราคา '.replace('หลัง',ml?'หลัง':'แปลง')+c+' เหรียญ เก็บเงินอีกนิดนะ':'แตะพื้นว่างเพื่อวาง'+w);beep(520,.05);return}if(t.dataset.s){shape=t.dataset.s;if(shape=='door')say('แตะกำแพงเพื่อเจาะประตู')}else if(t.dataset.f){fk=t.dataset.f;say(FU[fk].n+' '+FC[fk]+' เหรียญ'+(FM.money<FC[fk]?' ยังขาดอีก '+(FC[fk]-FM.money):FU[fk].small?' วางบนพื้นหรือบนโต๊ะก็ได้':' แตะพื้นเพื่อซื้อ'))}else if(t.dataset.eye){eyes=!eyes;say(eyes?'เกมจะแปะตาให้':'ไม่แปะตา ใช้ตาที่ต่อเองได้เลย')}else part=t.dataset.p;ui();beep(520,.05)});
 press($('cols'),e=>{const t=e.target.closest('[data-c]');if(t){color=+t.dataset.c;ui();beep(600,.05)}});
 $('tl').innerHTML=[['undo','ย้อนกลับ'],['left','หมุนซ้าย'],['right','หมุนขวา'],['inside','ดูข้างใน เปิดหลังคา'],['new','เริ่มเกาะใหม่']].map(b=>`<button id="${b[0]}" aria-label="${b[1]}">${ic(I[b[0]])}</button>`).join('');
-press($('undo'),()=>{const s=undoS.pop();if(s){load(JSON.parse(s));dirty=true;beep(420,.12,'triangle',260)}else say('ย้อนสุดแล้ว')});
+press($('undo'),()=>{const s=undoS.pop();if(s){const q=JSON.parse(s);load(q);if(q.pay){FM.money+=q.pay;ui();say('ได้เงินคืน '+q.pay+' เหรียญ')}dirty=true;beep(420,.12,'triangle',260)}else say('ย้อนสุดแล้ว')});
 press($('new'),()=>$('dlg').hidden=false);press($('no'),()=>$('dlg').hidden=true);
 const fresh=f=>{mark();creatures.forEach(dropC);creatures=[];M.clear();Fs=[];f();done();fixP();$('dlg').hidden=true};press($('yes'),()=>fresh(trees));
 press($('inside'),()=>{setCut(CUT.uTop.value>50);say(CUT.uTop.value>50?'ปิดหลังคาแล้ว':'เปิดหลังคาให้เห็นข้างใน');beep(520,.06)});
@@ -411,7 +425,7 @@ const preview=G=>{if(tool=='farm'){farmPrev(G);return}if(tool=='furn'){if(G.mv&&
  if(tool=='paint')return;const p=plan(G);if(!p){clearG();return}const l=p.door?p.l:p.l.filter(free);if(l.length)showG(l,true,p.door?.04:0);else showG(p.l,false)};
 const paintAt=(sx,sy)=>{const h=pick(sx,sy);if(!h||h.cr)return;if(h.fu){if(h.fu.c==color)return;if(!G1.mk){mark();G1.mk=1}h.fu.c=color;done();beep(700+Math.random()*120,.05);return}const[x,y,z]=h.cell,b=M.get(K(x,y,z));if(b?b.c==color:!(h.g&&okCell(x,0,z)&&!plotAt(x,z)&&!millAt(x,z)))return;if(!G1.mk){mark();G1.mk=1}if(b){b.c=color;const o=b.t=='door'?M.get(K(x,y+1,z)):null;if(o)o.c=color}else put(x,-1,z,'tile',color);done();beep(700+Math.random()*120,.05)};
 const commit=G=>{const h=G.h;if(tool=='farm'){farmPut(G);return}if(tool=='paint'){paintAt(G.x,G.y);return}if(!h)return;if(tool=='furn'){fcommit(G);return}
- if(tool=='del'){if(h.fu){mark();Fs=Fs.filter(f=>f!=h.fu);done();beep(300,.12,'square',120);return}if(h.cr){mark();creatures=creatures.filter(c=>c!=h.cr);dropC(h.cr);dirty=true}else if(!h.g){mark();del(...h.cell);done()}else{if(plotAt(h.cell[0],h.cell[2]))say('แปลงข้าวลบไม่ได้ แต่ลากย้ายได้ในปุ่มฟาร์ม');else if(millAt(h.cell[0],h.cell[2]))say('โรงโม่ลบไม่ได้ แต่ลากย้ายได้ในปุ่มฟาร์ม');return}beep(300,.12,'square',120);return}
+ if(tool=='del'){if(h.fu){mark();Fs=Fs.filter(f=>f!=h.fu);done();say('ลบ'+FU[h.fu.k].n+'แล้ว กดย้อนกลับเพื่อเอาคืนได้');beep(300,.12,'square',120);return}if(h.cr){mark();creatures=creatures.filter(c=>c!=h.cr);dropC(h.cr);dirty=true}else if(!h.g){mark();del(...h.cell);done()}else{if(plotAt(h.cell[0],h.cell[2]))say('แปลงข้าวลบไม่ได้ แต่ลากย้ายได้ในปุ่มฟาร์ม');else if(millAt(h.cell[0],h.cell[2]))say('โรงโม่ลบไม่ได้ แต่ลากย้ายได้ในปุ่มฟาร์ม');return}beep(300,.12,'square',120);return}
  if(tool=='life'){
   if(h.cr){mark();const C=h.cr;let up=0;const dx=Math.round(C.d.p[0]-C.x0),dz=Math.round(C.d.p[1]-C.z0);const at=()=>C.d.b.every(b=>okCell(b[0]+dx,b[1]+up,b[2]+dz)&&!M.has(K(b[0]+dx,b[1]+up,b[2]+dz))&&!fuAt(b[0]+dx,b[1]+up,b[2]+dz));while(up<16&&!at())up++;const home=!at();if(home)up=0;
    C.d.b.forEach(b=>{const p=[b[0]+(home?0:dx),b[1]+up,b[2]+(home?0:dz)];if(!M.has(K(...p)))put(...p,b[3],b[4],b[5])});creatures=creatures.filter(c=>c!=C);dropC(C);done();say('กลับเป็นบล็อกแล้ว ต่อเพิ่มได้เลย');beep(500,.2,'sine',250);return}
@@ -497,7 +511,8 @@ const farmPut=G=>{const ml=isM(G);if(G.mv&&!G.drag){say(ml?'ลากโรง�
  const s=farmPlan(G);if(!s)return;if(!s.ok){say('ตรงนี้วางไม่ได้ ลองที่ว่างกว่านี้');no();return}
  mark();if(G.mv){G.mv.x=s.x;G.mv.z=s.z;for(const u of units.values())u.path=null;say('ย้ายแล้ว '+far(s,ml))}else{FM.money-=c;for(const u of units.values())u.path=null;if(ml){FM.mills.push(newMill(s.x,s.z));say('ได้โรงโม่แล้ว กดเล่น แล้วแบกข้าวไปใส่ช่องเหลือง')}else{FM.plots.push({x:s.x,z:s.z,g:Array(16).fill(n?0:1),h:[newH(),newH()]});say(n?'ได้แปลงใหม่แล้ว':'วางแปลงแล้ว กดเล่น แล้วเดินลุยข้าวได้เลย')}}
  syncP();ui();dirty=true;beep(520,.12,'triangle',780)};
-const farmSub=()=>{const n=FM.plots.length;return`<button data-plot="1" class="w farm ${fmk=='plot'?'on':''}">${ic(I.farm)}<span>${n?'แปลงข้าว '+plc(n):'แปลงข้าว ฟรี'}</span></button><button data-mill="1" class="w farm ${fmk=='mill'?'on':''}">${ic(I.mill)}<span>${'โรงโม่ '+mlc(FM.mills.length)}</span></button><span class="have"><i></i>มี ${FM.money}</span>`};
+const have=()=>`<span class="have"><i></i>มี <b id="hv">${FM.money}</b></span>`;
+const farmSub=()=>{const n=FM.plots.length;return`<button data-plot="1" class="w farm ${fmk=='plot'?'on':''}">${ic(I.farm)}<span>${n?'แปลงข้าว '+plc(n):'แปลงข้าว ฟรี'}</span></button><button data-mill="1" class="w farm ${fmk=='mill'?'on':''}">${ic(I.mill)}<span>${'โรงโม่ '+mlc(FM.mills.length)}</span></button>`+have()};
 /* ป้ายชื่อ เหรียญลอย */
 const tags=[];let tn=0;const tag=(s,x,y,z)=>{v3.set(x,y,z).project(cam);if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1)return;let e=tags[tn];if(!e){e=document.createElement('div');e.className='tag';document.body.append(e);tags.push(e)}tn++;if(e.textContent!=s)e.textContent=s;e.style.display='';e.style.transform=`translate(${(v3.x+1)/2*innerWidth}px,${(1-v3.y)/2*innerHeight}px) translate(-50%,-100%)`};
 const v3=new T.Vector3(),at2=(x,y,z)=>{v3.set(x,y,z).project(cam);const b=v3.z>1;return[cl(b?innerWidth/2:(v3.x+1)/2*innerWidth,30,innerWidth-30),cl(b?innerHeight*.8:(1-v3.y)/2*innerHeight,60,innerHeight-30)]};
@@ -541,6 +556,8 @@ const stepW=(p,i,dt)=>{const h=p.h[i];if(!h.hired)return;const hx=p.x+4.5,hz=p.z
 /* คนงานของโรงโม่: คนแรกเก็บข้าวจากนามาใส่โรงโม่ คนที่สองแบกแป้งไปเติมร้าน */
 const MH=[{nm:'คนเก็บข้าวเข้าโรงโม่',c:HC.haul,s:'เก็บข้าวเข้าโรงโม่',col:['#ff9a3c','#ffffff'],u:'กอง'},{nm:'คนแบกแป้ง',c:HC.flour,s:'แบกแป้ง',col:['#ffffff','#ea5a45'],u:'ถุง'}],MCAP=24;
 const newMill=(x,z)=>({x,z,mr:0,mf:0,mh:[newH(),newH()]});
+/* คนแบกแป้งทุกคนเก็บแป้งจากทุกโรงโม่: เลือกหลังที่ใกล้และมีแป้งเยอะ หักส่วนที่คนอื่นกำลังไปเอา */
+const flourAt=(h,u)=>{let b=null,bs=1e9;for(const q of FM.mills){let a=q.mf;for(const m of FM.mills){const v=m.mh[1]!=h&&units.get(m.mh[1]);if(v&&v.src==q&&!v.del)a-=8-v.n}if(a<1)continue;const s=Math.hypot(q.x+3.4-u.x,q.z+3.2-u.z)-2*Math.min(a,8-u.n);if(s<bs){bs=s;b=q}}return b};
 const stepH=(p,i,dt)=>{const h=p.mh[i];if(!h.hired)return;const hx=p.x+(i?3.4:.6),hz=p.z+5.2,u=unit(h,MH[i].col,hx,hz);let go=true;if(!u.kit){u.kit=1;if(i)u.o.st.forEach(m=>m.geometry=G_F)}if(h.on)h.w+=dt;u.t-=dt;u.wait=false;
  const rest=()=>{if(goTo(u,hx,hz,dt)){go=false;u.h=turn(u.h,Math.atan2(P.x-u.x,P.z-u.z),dt*4)}},drop=(x,z,to,geo,o,k)=>{u.tg='';if(goTo(u,x,z,dt)){go=false;for(let q=0;q<Math.min(5,u.n);q++)flyO(geo,[u.x,.9+q*.1,u.z],to,.3+q*.06);o[k]+=u.n;h.got+=u.n;u.n=0;u.del=0;u.t=.4;dirty=true}};
  if(u.t>0)go=false;
@@ -548,9 +565,10 @@ const stepH=(p,i,dt)=>{const h=p.mh[i];if(!h.hired)return;const hx=p.x+(i?3.4:.6
   else if(!h.on)rest();
   else if(!u.n&&p.mr>=MCAP){u.wait=true;u.idle=0;u.tg='';rest()}
   else{const{b}=ripe(h,u);u.tg='';if(b){u.idle=0;u.tg=b.tg;if(goTo(u,b.x,b.z,dt)){b.q.g[b.k]=0;u.tg='';u.n++;u.t=.1;dirty=true}}else{u.idle+=dt;leak(u,20);if(u.n&&u.idle>2)u.del=1;else if(u.n)go=false;else rest()}}}
- else if(u.del||u.n>=8||!h.on&&u.n){u.del=1;drop(PX-.8-(FM.mills.indexOf(p)%3)*.45,PZ,[FX,1.2,FZ+.9],G_F,FM,'fs')}
- else if(!h.on)rest();
- else if(goTo(u,p.x+3.4,p.z+3.2,dt)){go=false;u.h=turn(u.h,Math.PI,dt*8);if(p.mf){p.mf--;u.n++;u.idle=0;u.t=.14;dirty=true;flyO(G_F,[p.x+3.5,.8,p.z+1.8],[u.x,1,u.z],.25)}else{u.idle+=dt;leak(u,25);if(u.n&&u.idle>3)u.del=1}}
+ else if(u.del||u.n>=8||!h.on&&u.n){u.del=1;u.src=null;drop(PX-.8-(FM.mills.indexOf(p)%3)*.45,PZ,[FX,1.2,FZ+.9],G_F,FM,'fs')}
+ else if(!h.on){u.src=null;rest()}
+ else{if(!FM.mills.includes(u.src))u.src=null;if(!u.src||!u.src.mf&&u.idle>2){const q=flourAt(h,u);if(q&&q!=u.src){u.src=q;u.idle=0}}
+  const q=u.src||p;if(goTo(u,q.x+3.4,q.z+(q==p?3.2:3.8),dt)){go=false;u.h=turn(u.h,Math.PI,dt*8);if(q.mf){q.mf--;u.n++;u.idle=0;u.t=.14;dirty=true;flyO(G_F,[q.x+3.5,.8,q.z+1.8],[u.x,1,u.z],.25)}else{u.idle+=dt;leak(u,25);if(u.n&&u.idle>3)u.del=1}}}
  pose(u,dt,go)};
 /* ของที่คนงานถืออยู่กลับไปที่ของมัน ตอนเซฟหรือลาออก */
 const giveBack=(h,n,F)=>{const p=F.mills.find((q,i)=>FM.mills[i].mh.includes(h));if(!p)F.rice+=n;else if(FM.mills[F.mills.indexOf(p)].mh[0]==h)p.mr+=n;else F.fs+=n};
@@ -639,7 +657,7 @@ const stepFarm=(dt,m)=>{tn=0;for(const p of FM.plots){pv.get(p).g.visible=!(G1&&
  if(mode=='play'){const D=Math.hypot(P.x-TX,P.z-TZ);tag(FM.rice||FM.coins?'ข้าว '+FM.rice+(FM.coins?' เหรียญ '+FM.coins:''):'ขายข้าว',TX,2.95,TZ);
   FM.plots.forEach(p=>p.h.forEach((h,i)=>{const u=units.get(h);if(!u||!h.hired||Math.hypot(u.x-P.x,u.z-P.z)>11)return;tag(!h.on?'พักอยู่':u.idle>(wNo(h)>1?1.5:5)&&!u.n?'คนที่ '+wNo(h)+' ว่างงาน':'คนที่ '+wNo(h),u.x,1.95+Math.max(0,u.n-8)*.07,u.z)}));CAS.forEach(C=>{const h=FM[C.k];if(h.hired&&Math.hypot(P.x-C.x,P.z-C.z)<11)tag(h.on?'คนเก็บเงิน':'พักอยู่',C.x,1.95+C.y,C.z)});if(load2()>=BAG[FM.bag])tag('เต็มแล้ว '+load2(),P.x,P.ys+1.9+Math.max(0,load2()-16)*.08,P.z);tagMill()}
  for(let i=tn;i<tags.length;i++)tags[i].style.display='none';
- if(!pend||mode!='play')shown=FM.money;const s=String(Math.max(0,Math.round(shown)));if($('coins').textContent!=s)$('coins').textContent=s;const L=PAYT-FM.t,sh=staff().reduce((a,q)=>a+(q.h.w+(q.h.on?L:0)>=60?q.w:0),0)-FM.money,w=!pd&&FM.t>0&&L<30?'จ่ายค่าจ้างอีก '+Math.max(1,Math.ceil(L))+' วินาที'+(sh>0?' เงินขาด '+sh:''):'';$('due').style.color=sh>0?'#c8321f':'';if($('due').textContent!=w){if(w&&!$('due').textContent&&mode=='play'&&sh>0)speak('เงินใกล้ไม่พอแล้วนะ');$('due').textContent=w;$('due').hidden=!w}};
+ if(!pend||mode!='play')shown=FM.money;const s=String(Math.max(0,Math.round(shown)));if($('coins').textContent!=s)$('coins').textContent=s;const hv=$('hv');if(hv&&hv.textContent!=FM.money){hv.textContent=FM.money;for(const b of $('sub').querySelectorAll('[data-cost]'))b.classList.toggle('poor',FM.money<+b.dataset.cost)}const L=PAYT-FM.t,sh=staff().reduce((a,q)=>a+(q.h.w+(q.h.on?L:0)>=60?q.w:0),0)-FM.money,w=!pd&&FM.t>0&&L<30?'จ่ายค่าจ้างอีก '+Math.max(1,Math.ceil(L))+' วินาที'+(sh>0?' เงินขาด '+sh:''):'';$('due').style.color=sh>0?'#c8321f':'';if($('due').textContent!=w){if(w&&!$('due').textContent&&mode=='play'&&sh>0)speak('เงินใกล้ไม่พอแล้วนะ');$('due').textContent=w;$('due').hidden=!w}};
 const farmLoad=d=>{const n=v=>Number.isFinite(v)&&v>=0?v:0,H=h=>{const o=newH();for(const k in o)o[k]=n(h&&h[k]);return o},f=newFarm();if(d&&typeof d=='object'){for(const k of['money','rice','coins','carry','t','inc','bagIn','step','shopIn','fs','fc','cf','fee'])f[k]=n(d[k]);f.shop=d.shop?1:0;const old=d.mill?[{...d.mill,mr:d.mr,mf:d.mf,mh:d.mh}]:[];f.mills=(Array.isArray(d.mills)?d.mills:old).filter(q=>q&&Number.isFinite(q.x)&&Number.isFinite(q.z)).slice(0,80).map(q=>({x:q.x|0,z:q.z|0,mr:n(q.mr),mf:n(q.mf),mh:[0,1].map(i=>H(q.mh&&q.mh[i]))}));f.bag=Math.min(2,n(d.bag)|0);f.cash=H(d.cash);f.fcash=H(d.fcash);f.plots=(Array.isArray(d.plots)?d.plots:[]).slice(0,80).map(p=>({x:p.x|0,z:p.z|0,g:[...Array(16)].map((_,i)=>Math.min(1,n(p.g&&p.g[i]))),h:[H(p.h&&p.h[0]),H(p.h&&p.h[1])]}))}FM=f;shown=f.money;for(const[,v]of mv)scene.remove(v.g);mv.clear();
  for(const[p]of pv)scene.remove(pv.get(p).g);pv.clear();for(const[,u]of units)scene.remove(u.o.g);units.clear();for(const u of angry)scene.remove(u.o.g);angry.length=0;pd=null;syncP()};
 const farmSave=()=>{const o={...FM,t:Math.round(FM.t),plots:FM.plots.map(p=>({...p,g:p.g.map(v=>+v.toFixed(2)),h:p.h.map(h=>({...h,w:Math.round(h.w)}))})),mills:FM.mills.map(p=>({...p,mh:p.mh.map(h=>({...h,w:Math.round(h.w)}))}))};for(const[h,u]of units)giveBack(h,u.n,o);return o};
@@ -701,13 +719,41 @@ const tick=dt=>{const i=input(),yaw=mode=='play'?V.yaw:V.byaw,s=Math.sin(yaw),c=
  if(V.tr){V.tr.t+=dt/.45;const k=Math.min(1,V.tr.t),e=k*k*(3-2*k),q=cam.quaternion.clone();cam.position.lerpVectors(V.tr.p,cam.position,e);cam.quaternion.copy(V.tr.q).slerp(q,e);if(k==1)V.tr=null}
  cam.updateMatrixWorld();stepFarm(dt,m);
  if(seen&&performance.now()-seen>6500){seen=0;$('hint').hidden=true}};
-const loop=t=>{requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;tick(dt);ren.render(scene,cam)};
-const boot=d=>{let s=d&&d.b?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
- if(s&&Array.isArray(s.b)){try{farmLoad(s.fm);load(s);if(s.v!=2){undoS.push(JSON.stringify(s));unsample();done();fixP()}}catch(e){M.clear();creatures=[];Fs=[];trees();rebuild();syncP()}}else{trees();rebuild();syncP()}
+const loop=t=>{requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(pause)return;tick(dt);ren.render(scene,cam)};
+/* เข้าเกาะ: ล้างของเกาะก่อนหน้าให้หมด แล้วเปิดเซฟที่ให้มา ไม่มีเซฟคือเกาะใหม่ */
+const enter=s=>{ride=null;sit=null;creatures.forEach(dropC);creatures=[];M.clear();Fs=[];nid=1;undoS=[];dirty=false;jumpOn=false;for(const S of MK){for(const u of S.Q){u.o.g.visible=false;freeC.push(u.o)}S.Q.length=0;S.sp=0}for(const f of flyP){f.t=f.d;f.m.visible=false}shT=0;SF.g.scale.setScalar(1);bdT=0;$('board').hidden=true;padK=null;lbT=0;
+ Object.assign(P,{x:2,y:0,z:9,vy:0,air:false,h:0,t:0,ys:0});Object.assign(V,{fy:1,yaw:Math.PI,pit:.4,dt:7,tr:null,back:null});
+ const ok=s&&Array.isArray(s.b);farmLoad(ok?s.fm:null);if(ok){load(s);if(s.v!=2){undoS.push(JSON.stringify(s));unsample();done();fixP()}}else{trees();rebuild();syncP()}has=!!ok};
+const AN=[['🐰','กระต่าย'],['🐘','ช้าง'],['🐥','ลูกเจี๊ยบ']];
+let pause=false,inc=null,ask=-1;
+/* ไฟล์สำรองมาจากข้างนอก รับเฉพาะค่าที่เกมรู้จัก */
+const clean=d=>{if(!d||typeof d!='object'||!Array.isArray(d.b))return null;const it=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,num=v=>Number.isFinite(v),bl=b=>Array.isArray(b)&&it(b[0],-R,R-1)&&it(b[1],-1,40)&&it(b[2],-R,R-1)&&typeof b[3]=='string'&&Object.prototype.hasOwnProperty.call(CT,b[3])&&it(b[4],0,COL.length-1)&&it(b[5]??0,0,3),cp=b=>[b[0],b[1],b[2],b[3],b[4],b[5]??0],pt=a=>(Array.isArray(a)?a:[]).slice(0,80).filter(q=>Array.isArray(q)&&it(q[0],-R,R)&&it(q[1],-R,R)).map(q=>[q[0],q[1]]);
+ return{v:d.v==2?2:1,b:d.b.slice(0,9000).filter(bl).map(cp),c:(Array.isArray(d.c)?d.c:[]).slice(0,60).filter(c=>c&&Array.isArray(c.b)&&c.b.length&&c.b.length<=700&&c.b.every(bl)&&['legs','wings','wheels'].includes(c.part)&&Array.isArray(c.f)&&c.f.length==2&&c.f.every(num)&&Array.isArray(c.e)&&c.e.length==3&&c.e.every(num)).map((c,i)=>({id:i+1,b:c.b.map(cp),part:c.part,f:[...c.f],e:[...c.e],ne:c.ne?1:0,...(Array.isArray(c.p)&&c.p.length==2&&c.p.every(num)?{p:c.p.map(v=>cl(v,-R,R)),h:num(c.h)?c.h:0}:{})})),n:61,
+  f:(Array.isArray(d.f)?d.f:[]).slice(0,150).filter(f=>Array.isArray(f)&&Object.prototype.hasOwnProperty.call(FU,f[0])&&it(f[1],-R,R-1)&&num(f[2])&&f[2]>=0&&f[2]<40&&it(f[3],-R,R-1)&&it(f[4],0,3)&&it(f[5],0,COL.length-1)).map(f=>[f[0],f[1],f[2],f[3],f[4],f[5],f[6]?1:0]),p:pt(d.p),m:pt(d.m),fm:d.fm&&typeof d.fm=='object'?d.fm:null}};
+/* รูปเกาะบนการ์ด ถ่ายจากมุมสูง */
+const snap=()=>{const q=new T.PerspectiveCamera(42,1.6,.1,200),u=CUT.uR.value;q.position.set(22,30,-34);q.lookAt(1,0,5);CUT.uR.value=0;let o=null;try{ren.setSize(320,200,false);ren.render(scene,q);const c=document.createElement('canvas');c.width=320;c.height=200;c.getContext('2d').drawImage(ren.domElement,0,0,320,200);o=c.toDataURL('image/jpeg',.7)}catch(e){}CUT.uR.value=u;fit();ren.render(scene,cam);if(o&&has)LS.set('island-pic-'+cur,o)};
+const read=i=>{try{const s=JSON.parse(LS.get(sk(i)));return s&&Array.isArray(s.b)?s:null}catch(e){return null}};
+const cards=()=>{$('sh').textContent=ask>=0?'วางทับเกาะ'+AN[ask][1]+'ไหม เกาะเดิมในช่องนี้จะหายไป':inc?'แตะช่องที่จะวางเกาะจากไฟล์':'เลือกเกาะ';$('cr').hidden=ask<0;$('pa').hidden=!!inc;$('scl').textContent=inc?'ยกเลิก':'ปิด';$('scl').hidden=ask>=0;
+ $('cards').innerHTML=AN.map(([e,n],i)=>{const s=read(i),q=LS.get('island-pic-'+i),pic=s&&q&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(q);return`<button data-i="${i}" class="${(ask>=0?ask:cur)==i?'on':''}" aria-label="เกาะ${n}${s?'':' ว่าง'}"><span class="pc">${pic?`<img src="${q}" alt="">`:s?'':'+'}</span><span class="an">${e}</span>${n}<span class="co">${s?`<i></i>${Math.round(+s.fm?.money||0)}`:'ว่าง'}</span></button>`}).join('')};
+const slotsOpen=()=>{if(dirty)has=true;save();dirty=false;snap();pause=true;inc=null;ask=-1;cards();$('slots').hidden=false};
+const slotsShut=()=>{pause=false;inc=null;ask=-1;$('slots').hidden=true};
+const goSlot=(i,d)=>{const old=cur,o=pack(),oh=has;try{enter(d||read(i))}catch(e){enter(oh?JSON.parse(JSON.stringify(o)):null);has=oh;slotsShut();say(d?'ไฟล์นี้เปิดไม่ได้':'เกาะนี้เปิดไม่ได้ เซฟยังอยู่');return}
+ cur=i;LS.set('island-cur',''+i);if(d){has=true;dirty=true;if(save())dirty=false}tick(0);if(has)snap();slotsShut();ui();if(!bad)say('เกาะ'+AN[i][1]);speak('เกาะ'+AN[i][1],1);beep(520,.12,'triangle',780)};
+$('isl').innerHTML=ic('<path d="M3 19c3-4 15-4 18 0zM12 16c0-4 .5-6 1.500-8M13.500 8c-3-3-6-2-7 0M13.500 8c-2 0-4 2-4 4M13.500 8c1-3 4-4 6-2M13.500 8c2 0 4 1 4 4"/>');
+press($('isl'),slotsOpen);press($('scl'),()=>inc?(inc=null,cards()):slotsShut());
+press($('cards'),e=>{const t=e.target.closest('[data-i]');if(!t||ask>=0)return;const i=+t.dataset.i;if(inc){if(LS.get(sk(i))||i==cur&&has){ask=i;cards()}else goSlot(i,inc);return}if(i==cur)slotsShut();else goSlot(i)});
+press($('cy'),()=>goSlot(ask,inc));press($('cn'),()=>{ask=-1;cards()});
+const tell=t=>{$('sh').textContent=t};
+press($('bk'),async()=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),nm=`island-${cur+1}-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`,tx=JSON.stringify({app:'imagination-island',...pack()});
+ if(navigator.maxTouchPoints>1&&navigator.canShare)for(const[x,m]of[['.json','application/json'],['.txt','text/plain']]){const f=new File([tx],nm+x,{type:m});if(!navigator.canShare({files:[f]}))continue;try{await navigator.share({files:[f]});tell('ส่งไฟล์สำรองแล้ว');return}catch(e){if(e.name=='AbortError'){tell('ยังไม่ได้เก็บสำรอง');return}break}}
+ const a=document.createElement('a'),u=URL.createObjectURL(new Blob([tx],{type:'application/json'}));a.href=u;a.download=nm+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);tell('ดาวน์โหลดไฟล์สำรองแล้ว')});
+press($('op'),()=>{$('fi').value='';$('fi').click()});
+$('fi').addEventListener('change',async()=>{const f=$('fi').files[0];if(!f)return;let d=null;try{if(f.size<6e6){const q=JSON.parse(await f.text());if(q&&q.app=='imagination-island')d=clean(q)}}catch(e){}if(!d){tell('ไฟล์นี้ไม่ใช่ไฟล์สำรองของเกม');return}inc=d;ask=-1;cards()});
+const boot=d=>{const s=d&&d.b?d:read(cur);try{enter(s)}catch(e){LS.set('island-bad',JSON.stringify(s));enter(null)}try{navigator.storage?.persist?.()?.catch?.(()=>{})}catch(e){}
  fit();ui();say('ลากวงกลมเพื่อเดิน');sndUi();press($('snd'),()=>{setSnd((snd+1)%3);sndUi();say(SL[snd]);beep(660,.09,'sine')});$('load').remove();requestAnimationFrame(loop)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...state(),fm:farmSave()}));
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
-window.island={mkMix,tick8,E8,SONG,get ac(){return ac},get mix(){return mix},get snd(){return snd},get mN(){return mN},get FM(){return FM},units,Q,FQ,mv,SF,pick,farmPut,farmSave,route,get F(){return Fs},get sit(){return sit},P,V,M,tick,get creatures(){return creatures},setMode,scr,state,ren,scene,cam};
+window.island={mkMix,tick8,E8,SONG,get ac(){return ac},get mix(){return mix},get snd(){return snd},get mN(){return mN},enter,clean,pack,slotsOpen,get cur(){return cur},get FM(){return FM},units,Q,FQ,mv,SF,pick,farmPut,farmSave,route,get F(){return Fs},get sit(){return sit},P,V,M,tick,get creatures(){return creatures},setMode,scr,state,ren,scene,cam};
 };
 /* โหลดตัววาดภาพ 3 มิติ: ถ้าที่แรกช้าเกิน 5 วินาที ลองที่ถัดไปพร้อมกัน ใครมาก่อนใช้อันนั้น */
 {const lt=document.getElementById('lt'),lb=document.getElementById('lb'),U=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','https://unpkg.com/three@0.128.0/build/three.min.js'];let n=0,bad=0,went=false,tm;
